@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="i18n-title">antiek.jo | Rare & Exotic Antiques</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Playfair Display (for logo/titles) and Inter (for body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Configure Tailwind with Darker Green & Cream Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'almondy': ['"Playfair Display"', 'serif'], 
+                        'body': ['"Inter"', 'sans-serif'], // Changed back to Sans-serif
+                    },
+                    colors: {
+                        'primary': '#0A3010', // Very Deep Forest Green (Main Color)
+                        'accent': '#FCF8F4', // Light Cream for accent
+                        'light-cream': '#FCF8F4', // Light Cream Background
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for elegance and mobile responsiveness */
+        body {
+            background-color: var(--tw-colors-light-cream); /* Cream background */
+            font-family: 'Inter', sans-serif; /* General Sans-serif Font */
+            color: var(--tw-colors-primary); /* Dark Green Text */
+        }
+        .logo-text {
+            /* Applied Playfair Display font (almondy) */
+            font-family: 'Playfair Display', serif; 
+            color: var(--tw-colors-light-cream); /* Logo text color: Light Cream */
+            letter-spacing: 2px;
+            font-style: italic; /* Kept: Applied Italic Style */
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-family: 'Inter', sans-serif; 
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        .scrollable-cart {
+            max-height: calc(100vh - 200px); 
+            overflow-y: auto;
+        }
+        /* Custom Scrollbar for better aesthetics */
+        .scrollable-cart::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-cart::-webkit-scrollbar-thumb {
+            background-color: #4CAF50; /* Medium Green */
+            border-radius: 4px;
+        }
+        /* Search input adjustments based on direction */
+        .ltr #productSearch {
+            padding-left: 3.5rem; /* Space for icon */
+        }
+        .rtl #productSearch {
+            padding-right: 3.5rem; /* Space for icon */
+        }
+        .ltr .search-icon {
+            left: 1rem;
+            right: auto;
+        }
+        .rtl .search-icon {
+            right: 1rem;
+            left: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header class="bg-primary shadow-lg sticky top-0 z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo with italic style and cream color -->
+            <h1 class="text-3xl font-bold logo-text italic">antiek.jo</h1> 
+            <nav class="hidden md:flex space-x-8">
+                <a href="#shop" class="text-light-cream hover:text-accent transition duration-300 font-medium" data-i18n="nav_shop">Shop</a>
+                <!-- Link to open About Modal -->
+                <a href="#" onclick="openAboutModal(event)" class="text-light-cream hover:text-accent transition duration-300 font-medium" data-i18n="nav_about">About Us</a>
+                <a href="#" class="text-light-cream hover:text-accent transition duration-300 font-medium" data-i18n="nav_contact">Contact</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <!-- Language Toggle Button -->
+                <button id="langToggleBtn" class="p-2 bg-primary/80 rounded-full hover:bg-primary/90 transition text-light-cream text-sm font-medium border border-light-cream/30">
+                    العربية
+                </button>
+                
+                <!-- Cart Button -->
+                <button id="openCartBtn" class="p-2 bg-accent rounded-full shadow-md hover:bg-accent/80 transition duration-300 text-primary relative">
+                    <!-- Cart Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span id="cartCount" class="absolute top-0 right-0 -mt-1 -mr-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+
+        <!-- Hero Section -->
+        <section class="mb-16 bg-primary/5 p-8 rounded-xl shadow-xl text-center border-t-4 border-accent">
+            <h2 class="text-5xl font-almondy font-extrabold mb-4 text-primary" data-i18n="hero_title">Antiques That Tell Stories</h2>
+            <p class="text-xl text-primary/80 mb-6 max-w-3xl mx-auto" data-i18n="hero_subtitle">
+                Discover our unique collection of rare antiques and historical art pieces from around the world. Every piece holds a history.
+            </p>
+            <a href="#shop" class="inline-block bg-accent text-primary font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl hover:bg-accent/80 transition duration-300 text-lg">
+                <span data-i18n="hero_button">Start Shopping Now</span>
+            </a>
+        </section>
+        
+        <!-- Search Input Section -->
+        <section id="search-section" class="mb-12">
+            <div class="flex justify-center">
+                <div class="w-full max-w-2xl relative">
+                    <input type="text" id="productSearch" onkeyup="searchProducts()" 
+                           class="w-full p-4 border-2 border-primary/20 rounded-full bg-light-cream text-primary placeholder-primary/60 focus:ring-primary focus:border-primary transition"
+                           data-i18n-placeholder="search_placeholder" placeholder="Search products by name or description...">
+                    
+                    <!-- Search Icon with dynamic positioning for LTR/RTL -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 absolute top-1/2 -translate-y-1/2 text-primary/60 search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Grid Section -->
+        <section id="shop" class="mb-16">
+            <h2 class="text-4xl font-almondy font-bold text-center mb-12 border-b-2 border-accent inline-block pb-1 mx-auto">
+                <span data-i18n="shop_heading">Our Featured Collection</span>
+            </h2>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Product cards will be injected here by JavaScript -->
+            </div>
+            
+            <p id="noResultsMessage" class="text-center text-xl text-primary/60 mt-12 hidden">
+                <span data-i18n="no_results">No results found for your search query.</span>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Shopping Cart Modal/Sidebar (Hidden by default) -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden">
+        <div class="fixed top-0 right-0 h-full w-full md:w-96 bg-light-cream shadow-2xl p-6 transform transition-transform duration-500 ease-in-out translate-x-full" id="cartSidebar">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h3 class="text-2xl font-almondy font-bold text-primary" data-i18n="cart_heading">Shopping Cart</h3>
+                <button id="closeCartBtn" class="text-primary hover:text-red-600 transition">
+                    <!-- Close Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cartItemsContainer" class="scrollable-cart">
+                <p id="emptyCartMessage" class="text-center text-primary/60 mt-8 hidden" data-i18n="cart_empty">Your cart is currently empty.</p>
+                <!-- Cart items will be injected here -->
+            </div>
+
+            <!-- Cart Footer (Summary & Checkout) -->
+            <div class="mt-6 pt-4 border-t border-primary/20">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span data-i18n="cart_total_label">Total:</span>
+                    <span id="cartTotal" class="text-primary">0.00 JOD</span> 
+                </div>
+                <button id="checkoutBtn" class="w-full bg-primary text-accent font-bold py-3 rounded-lg shadow-md hover:bg-primary/90 transition duration-300 disabled:opacity-50" disabled>
+                    <span data-i18n="cart_checkout_btn">Proceed to Checkout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- About Us Modal (Existing) -->
+    <div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-70 z-30 hidden p-4 sm:p-8 flex items-center justify-center">
+        <div class="bg-light-cream rounded-xl shadow-2xl max-w-4xl w-full p-6 md:p-10 transform scale-90 opacity-0 transition-all duration-500 ease-in-out" id="aboutContent">
+            <div class="flex justify-between items-start border-b border-primary/20 pb-4 mb-6">
+                <h2 class="text-3xl font-almondy font-bold text-primary" data-i18n="about_heading">Our Story</h2>
+                <button id="closeAboutBtn" class="text-primary hover:text-red-600 transition p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="text-primary/90 leading-relaxed text-lg max-h-96 overflow-y-auto">
+                <p class="mb-4" data-i18n="about_content_p1">We are **antiek.jo**, a small, family-run Jordanian store dedicated to preserving and sharing history. Our mission began with a passion for the old and the mysterious, curating items that defy the ordinary.</p>
+                <p class="mb-4" data-i18n="about_content_p2">Our collection is a random mix of truly unique and ancient objects—from rare **ancient coins** and fascinating **historical artifacts** to genuine **vintage relics** and forgotten manuscripts. We believe every item has a unique, untold story.</p>
+                <p data-i18n="about_content_p3">You never know what historical treasure you might find that speaks to you. We are here to connect these timeless pieces with their next caretaker.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NEW: Historical Context Modal (Gemini Feature) -->
+    <div id="contextModal" class="fixed inset-0 bg-black bg-opacity-70 z-30 hidden p-4 sm:p-8 flex items-center justify-center">
+        <div class="bg-light-cream rounded-xl shadow-2xl max-w-2xl w-full p-6 md:p-8 transform scale-90 opacity-0 transition-all duration-500 ease-in-out" id="contextContentContainer">
+            <div class="flex justify-between items-start border-b border-primary/20 pb-4 mb-4">
+                <h2 id="contextHeading" class="text-2xl font-almondy font-bold text-primary" data-i18n="context_heading">Historical Context</h2>
+                <button id="closeContextBtn" class="text-primary hover:text-red-600 transition p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="contextBody" class="text-primary/90 leading-relaxed text-base min-h-24">
+                <!-- Content injected here -->
+            </div>
+
+            <div id="contextSources" class="mt-4 pt-4 border-t border-primary/10 text-sm hidden">
+                <p class="font-bold text-primary mb-1" data-i18n="context_sources">Sources:</p>
+                <ul id="sourceList" class="list-disc pr-5 text-primary/70">
+                    <!-- Sources injected here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box (Instead of alert()) -->
+    <div id="messageBox" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 p-4 bg-primary text-white rounded-lg shadow-xl hidden transition-opacity duration-300 z-40 opacity-0">
+        <!-- Message content will be injected here -->
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-light-cream py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-lg font-bold logo-text mb-2 italic">antiek.jo</p>
+            <p class="text-sm text-light-cream/80" data-i18n="footer_copy">Copyright © <span id="currentYear"></span>. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- GLOBAL STATE & API CONFIGURATION ---
+        let currentLang = 'en';
+        const API_KEY = ""; // Key is left blank for Canvas environment
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+        const MAX_RETRIES = 3;
+
+        const translations = {
+            'en': {
+                'title': 'antiek.jo | Rare & Exotic Antiques',
+                'nav_shop': 'Shop',
+                'nav_about': 'About Us',
+                'nav_contact': 'Contact',
+                'hero_title': 'Antiques That Tell Stories',
+                'hero_subtitle': 'Discover our unique collection of rare antiques and historical art pieces from around the world. Every piece holds a history.',
+                'hero_button': 'Start Shopping Now',
+                'about_heading': 'Our Story',
+                'about_content_p1': 'We are **antiek.jo**, a small, family-run Jordanian store dedicated to preserving and sharing history. Our mission began with a passion for the old and the mysterious, curating items that defy the ordinary.',
+                'about_content_p2': 'Our collection is a random mix of truly unique and ancient objects—from rare **ancient coins** and fascinating **historical artifacts** to genuine **vintage relics** and forgotten manuscripts. We believe every item has a unique, untold story.',
+                'about_content_p3': 'You never know what historical treasure you might find that speaks to you. We are here to connect these timeless pieces with their next caretaker.',
+                'shop_heading': 'Our Featured Collection',
+                'search_placeholder': 'Search products by name or description...',
+                'no_results': 'No results found for your search query.',
+                'cart_heading': 'Shopping Cart',
+                'cart_empty': 'Your cart is currently empty.',
+                'cart_total_label': 'Total:',
+                'cart_checkout_btn': 'Proceed to Checkout',
+                'footer_copy': 'Copyright © {year}. All rights reserved.',
+                'add_to_cart': 'Add to Cart',
+                'currency': 'JOD',
+                'image_fallback': 'Image Unavailable',
+                'message_success': 'Successfully added "{name}" to the cart.',
+                'message_checkout': 'Checkout is temporarily disabled. Thank you for your purchase from antiek.jo!',
+                'language_toggle': 'العربية',
+                'product_context_btn': '✨ Get Historical Context',
+                'context_heading': 'Historical Context for {name}',
+                'context_loading': 'Analyzing history...',
+                'context_error': 'Failed to retrieve historical context. Please try again.',
+                'context_sources': 'Sources:',
+                'context_fetch_error': 'Error generating context: {error}'
+            },
+            'ar': {
+                'title': 'antiek.jo | تحف وأنتيكات نادرة',
+                'nav_shop': 'المتجر',
+                'nav_about': 'عنّا',
+                'nav_contact': 'اتصل بنا',
+                'hero_title': 'تحف تحمل قصصاً',
+                'hero_subtitle': 'اكتشف مجموعتنا الفريدة من الأنتيكات النادرة والقطع الفنية التاريخية من مختلف أنحاء العالم. كل قطعة تحكي حكاية.',
+                'hero_button': 'ابدأ التسوق الآن',
+                'about_heading': 'قصتنا',
+                'about_content_p1': 'نحن **antiek.jo**، متجر أردني صغير وعائلي مخصص للحفاظ على التاريخ ومشاركته. بدأت مهمتنا بشغف تجاه القديم والغامض، حيث نقوم بتنسيق عناصر تتجاوز المألوف.',
+                'about_content_p2': 'تتنوع مجموعتنا عشوائيًا بين الأشياء القديمة والفريدة حقًا—من **العملات القديمة** النادرة و**المصنوعات التاريخية** المثيرة إلى **التحف العتيقة** الأصلية والمخطوطات المنسية. نؤمن بأن لكل قطعة قصة فريدة لم تُرو بعد.',
+                'about_content_p3': 'لا تعرف أبدًا أي كنز تاريخي قد تجده ويتحدث إليك. نحن هنا لربط هذه القطع الخالدة بمالكها الجديد.',
+                'shop_heading': 'مجموعتنا المميزة',
+                'search_placeholder': 'ابحث عن المنتجات بالاسم أو الوصف...',
+                'no_results': 'لم يتم العثور على نتائج لبحثك.',
+                'cart_heading': 'سلة المشتريات',
+                'cart_empty': 'سلتك فارغة حاليًا.',
+                'cart_total_label': 'الإجمالي:',
+                'cart_checkout_btn': 'إتمام الشراء',
+                'footer_copy': 'حقوق النشر © {year}. جميع الحقوق محفوظة.',
+                'add_to_cart': 'أضف إلى السلة',
+                'currency': 'دينار',
+                'image_fallback': 'صورة غير متوفرة',
+                'message_success': 'تمت إضافة "{name}" إلى السلة بنجاح.',
+                'message_checkout': 'عملية الدفع مؤقتًا غير مفعلة. شكرًا لشرائك من antiek.jo!',
+                'language_toggle': 'English',
+                'product_context_btn': '✨ احصل على سياق تاريخي',
+                'context_heading': 'السياق التاريخي لـ {name}',
+                'context_loading': 'جاري تحليل التاريخ...',
+                'context_error': 'فشل في جلب السياق التاريخي. يرجى المحاولة مرة أخرى.',
+                'context_sources': 'المصادر:',
+                'context_fetch_error': 'خطأ في توليد السياق: {error}'
+            }
+        };
+
+        const products = [
+            { id: 1, price: 150.00, 
+                name: { en: 'Ottoman Silver Pocket Watch', ar: 'ساعة جيب فضية عثمانية' },
+                desc: { en: 'Silver pocket watch dating back to the late Ottoman era, in excellent working condition.', ar: 'ساعة جيب فضية تعود لأواخر العهد العثماني، تعمل بشكل ممتاز.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Pocket+Watch' },
+            { id: 2, price: 220.50, 
+                name: { en: 'Ancient Roman Coin Set', ar: 'مجموعة عملات رومانية' },
+                desc: { en: 'Four rare metal coins from the Roman Empire, in very good condition.', ar: 'أربع عملات معدنية نادرة من العصر الروماني، بحالة جيدة جداً.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Roman+Coins' },
+            { id: 3, price: 450.99, 
+                name: { en: 'Ming Dynasty Chinese Vase', ar: 'فازة صينية من سلالة مينغ' },
+                desc: { en: 'Hand-painted porcelain vase from the Ming Dynasty, a museum-quality piece.', ar: 'فازة بورسلين مزخرفة يدوياً تعود لسلالة مينغ، قطعة متحفية.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Chinese+Vase' },
+            { id: 4, price: 95.00, 
+                name: { en: 'Antique Copper Oil Lamp', ar: 'مصباح زيت نحاسي قديم' },
+                desc: { en: 'Traditional copper oil lamp, handmade from Jordan.', ar: 'مصباح زيت تقليدي نحاسي، صناعة يدوية من الأردن.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Oil+Lamp' },
+            { id: 5, price: 110.00, 
+                name: { en: 'Yemeni Agate Silver Ring', ar: 'خاتم فضة يمني عقيق' },
+                desc: { en: '925 silver ring set with an authentic Yemeni agate stone.', ar: 'خاتم فضة عيار 925 مرصع بحجر عقيق يمني أصلي.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Agate+Ring' },
+            { id: 6, price: 310.00, 
+                name: { en: 'Map of Mecca & Medina (1890)', ar: 'خريطة مكة والمدينة (1890)' },
+                desc: { en: 'Original printed copy of a historical map of the Hejaz region.', ar: 'نسخة أصلية مطبوعة من خريطة تاريخية لمنطقة الحجاز.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Historical+Map' },
+            { id: 7, price: 190.00, 
+                name: { en: 'Vintage Remington Typewriter', ar: 'آلة كاتبة عتيقة (Remington)' },
+                desc: { en: 'Remington model typewriter, fully functional and complete.', ar: 'آلة كاتبة من طراز ريمينغتون، كاملة الأجزاء وقابلة للاستخدام.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Typewriter' },
+            { id: 8, price: 75.00, 
+                name: { en: 'Damascene Wood Box', ar: 'صندوق خشبي مزخرف دمشقي' },
+                desc: { en: 'Small wooden box with mother-of-pearl inlay and beautiful Damascene motifs.', ar: 'صندوق خشبي صغير بتطعيم صدف وزخارف دمشقية جميلة.' },
+                img: 'https://placehold.co/400x300/0A3010/FCF8F4?text=Damascene+Box' }
+        ];
+
+        let cart = []; // Array of { id, name, price, quantity }
+
+        // --- DOM Elements ---
+        const htmlElement = document.documentElement;
+        const productGrid = document.getElementById('productGrid');
+        const cartCount = document.getElementById('cartCount');
+        const cartModal = document.getElementById('cartModal');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotal = document.getElementById('cartTotal');
+        const emptyCartMessage = document.getElementById('emptyCartMessage');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const openCartBtn = document.getElementById('openCartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const messageBox = document.getElementById('messageBox');
+        const langToggleBtn = document.getElementById('langToggleBtn');
+        const searchBar = document.getElementById('productSearch');
+        const aboutModal = document.getElementById('aboutModal');
+        const aboutContent = document.getElementById('aboutContent');
+        const closeAboutBtn = document.getElementById('closeAboutBtn');
+        const noResultsMessage = document.getElementById('noResultsMessage');
+        
+        // New Gemini UI elements
+        const contextModal = document.getElementById('contextModal');
+        const contextContentContainer = document.getElementById('contextContentContainer');
+        const contextHeading = document.getElementById('contextHeading');
+        const contextBody = document.getElementById('contextBody');
+        const contextSources = document.getElementById('contextSources');
+        const sourceList = document.getElementById('sourceList');
+        const closeContextBtn = document.getElementById('closeContextBtn');
+
+
+        // --- UTILITY & L10N FUNCTIONS ---
+
+        /** Get translation string */
+        function t(key, replacements = {}) {
+            let text = translations[currentLang][key] || key;
+            
+            // FIX: Ensure text is explicitly a string before attempting string operations
+            text = String(text); 
+            
+            for (const [k, v] of Object.entries(replacements)) {
+                text = text.replace(`{${k}}`, v);
+            }
+            // Simple markdown parsing for bold text (**)
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        /**
+         * Dynamic Language Switcher
+         * @param {string} lang - 'en' or 'ar'
+         */
+        function switchLanguage(lang) {
+            currentLang = lang;
+            const isRtl = lang === 'ar';
+            
+            // 1. Update HTML attributes for direction and language
+            htmlElement.setAttribute('lang', lang);
+            htmlElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+
+            // 2. Update general localized elements (data-i18n)
+            document.getElementById('i18n-title').textContent = t('title');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                // Use innerHTML to allow for simple markdown parsing (bold)
+                el.innerHTML = t(key, { year: new Date().getFullYear() });
+            });
+            // Update placeholder separately
+            const placeholderKey = searchBar.getAttribute('data-i18n-placeholder');
+            if (placeholderKey) {
+                searchBar.placeholder = t(placeholderKey);
+            }
+
+
+            // 3. Update Language Toggle Button text
+            langToggleBtn.textContent = t('language_toggle');
+
+            // 4. Update Cart Sidebar positioning for RTL/LTR
+            cartSidebar.classList.remove('right-0', 'left-0');
+            cartSidebar.classList.add(isRtl ? 'left-0' : 'right-0');
+            
+            // 5. Update Search Icon padding/positioning
+            const searchIcon = document.querySelector('.search-icon');
+            if (isRtl) {
+                searchIcon.classList.remove('left-4');
+                searchIcon.classList.add('right-4');
+                searchBar.classList.remove('pl-12');
+                searchBar.classList.add('pr-12');
+            } else {
+                searchIcon.classList.remove('right-4');
+                searchIcon.classList.add('left-4');
+                searchBar.classList.remove('pr-12');
+                searchBar.classList.add('pl-12');
+            }
+             
+            // 6. Re-render dynamic content (products and cart)
+            renderProducts(searchProducts()); // Re-render with current search filter applied
+            updateCartUI();
+        }
+
+        /** Language Toggle Event Handler */
+        langToggleBtn.addEventListener('click', () => {
+            const newLang = currentLang === 'en' ? 'ar' : 'en';
+            switchLanguage(newLang);
+        });
+
+        /**
+         * Shows a temporary message box instead of using alert().
+         * @param {string} messageKey - Key for the message in translations.
+         * @param {string} type - 'success' or 'error'.
+         * @param {object} replacements - Placeholder values.
+         */
+        function showMessage(messageKey, type = 'success', replacements = {}) {
+            const message = t(messageKey, replacements);
+            const bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            messageBox.className = `fixed bottom-4 left-1/2 transform -translate-x-1/2 p-4 ${bgColor} text-white rounded-lg shadow-xl hidden transition-opacity duration-300 z-40 opacity-0`;
+            messageBox.innerHTML = message;
+            messageBox.classList.remove('hidden');
+
+            // Fade in
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-0');
+                messageBox.classList.add('opacity-100');
+            }, 10);
+
+            // Fade out
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100');
+                messageBox.classList.add('opacity-0');
+            }, 3000);
+
+            // Hide after transition
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 3500);
+        }
+        
+        // --- Modal Functions ---
+
+        function openAboutModal(event) {
+            if(event) event.preventDefault();
+            aboutModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => {
+                aboutContent.classList.remove('scale-90', 'opacity-0');
+            }, 10);
+        }
+
+        function closeAboutModal() {
+            aboutContent.classList.add('scale-90', 'opacity-0');
+            setTimeout(() => {
+                aboutModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 500);
+        }
+        
+        closeAboutBtn.addEventListener('click', closeAboutModal);
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) {
+                closeAboutModal();
+            }
+        });
+        
+        function closeContextModal() {
+            contextContentContainer.classList.add('scale-90', 'opacity-0');
+            setTimeout(() => {
+                contextModal.classList.add('hidden');
+            }, 500);
+            document.body.style.overflow = '';
+        }
+
+        closeContextBtn.addEventListener('click', closeContextModal);
+        contextModal.addEventListener('click', (e) => {
+            if (e.target === contextModal) {
+                closeContextModal();
+            }
+        });
+
+        // --- GEMINI API INTEGRATION ---
+        
+        function openContextModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const productName = product.name[currentLang];
+            
+            // 1. Display Loading State and Open Modal
+            contextHeading.innerHTML = t('context_heading', { name: productName });
+            contextBody.innerHTML = `<p class="text-center font-bold text-lg">${t('context_loading')}</p>`;
+            contextSources.classList.add('hidden');
+            
+            contextModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Animate modal in
+            setTimeout(() => {
+                contextContentContainer.classList.remove('scale-90', 'opacity-0');
+            }, 10);
+
+            // 2. Fetch data
+            fetchHistoricalContext(product);
+        }
+        
+        /**
+         * Calls the Gemini API to get historical context for a product, grounded by Google Search.
+         * @param {object} product - The product object containing name and description.
+         */
+        async function fetchHistoricalContext(product) {
+            const productName = product.name[currentLang];
+            const productDesc = product.desc[currentLang];
+            const isRtl = currentLang === 'ar';
+
+            const systemPrompt = "Act as a passionate historian and antique expert. Your summary must be brief, informative, and engaging. Based on Google Search results, provide a 3-sentence summary of the historical era and cultural significance of the item described. Do not mention price, currency, or store names. Respond in the user's language.";
+            
+            const userQuery = `Historical context for the antique item named: "${productName}". Description: "${productDesc}".`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const fetchOptions = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            let response;
+            let result;
+
+            try {
+                // Implement exponential backoff for robustness
+                for (let i = 0; i < MAX_RETRIES; i++) {
+                    response = await fetch(API_URL, fetchOptions);
+                    if (response.ok) {
+                        result = await response.json();
+                        break;
+                    }
+                    if (i < MAX_RETRIES - 1) {
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        throw new Error('Maximum retries exceeded.');
+                    }
+                }
+
+                const candidate = result?.candidates?.[0];
+                const text = candidate?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    contextBody.innerHTML = `<p class="p-2">${text}</p>`;
+
+                    // Extract and display grounding sources
+                    let sources = [];
+                    const groundingMetadata = candidate.groundingMetadata;
+                    if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                        sources = groundingMetadata.groundingAttributions
+                            .map(attribution => ({
+                                uri: attribution.web?.uri,
+                                title: attribution.web?.title,
+                            }))
+                            .filter(source => source.uri && source.title);
+                    }
+
+                    if (sources.length > 0) {
+                        sourceList.innerHTML = sources.map(source => `
+                            <li>
+                                <a href="${source.uri}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-medium">
+                                    ${source.title}
+                                </a>
+                            </li>
+                        `).join('');
+                        
+                        contextSources.classList.remove('hidden');
+                        // Fix list padding for RTL
+                        sourceList.style.paddingRight = isRtl ? '1.25rem' : '0';
+                        sourceList.style.paddingLeft = isRtl ? '0' : '1.25rem';
+
+                    } else {
+                        contextSources.classList.add('hidden');
+                    }
+
+                } else {
+                    contextBody.innerHTML = `<p class="text-red-600">${t('context_error')}</p>`;
+                }
+
+            } catch (error) {
+                console.error("Gemini API error:", error);
+                contextBody.innerHTML = `<p class="text-red-600">${t('context_fetch_error', { error: error.message || 'Unknown Error' })}</p>`;
+            }
+        }
+        
+        // --- Product Search Function ---
+
+        /** Filters products based on search query in both languages. */
+        function searchProducts() {
+            const query = searchBar.value.toLowerCase().trim();
+            
+            if (!query) {
+                renderProducts(products); // Render all if query is empty
+                return products;
+            }
+
+            const filteredProducts = products.filter(p => {
+                // Check name and description in both English and Arabic
+                const nameEn = p.name.en.toLowerCase();
+                const nameAr = p.name.ar.toLowerCase();
+                const descEn = p.desc.en.toLowerCase();
+                const descAr = p.desc.ar.toLowerCase();
+
+                return nameEn.includes(query) || nameAr.includes(query) ||
+                       descEn.includes(query) || descAr.includes(query);
+            });
+            
+            renderProducts(filteredProducts);
+            return filteredProducts;
+        }
+
+        // --- Product and Cart Render Functions ---
+
+        /**
+         * Renders all products to the main grid.
+         * @param {Array} productList - List of products to render.
+         */
+        function renderProducts(productList = products) {
+            const creamText = 'FCF8F4';
+            const productPlaceholderColor = '0A3010'; // Deep Green for placeholder background
+
+            if (productList.length === 0) {
+                productGrid.innerHTML = '';
+                noResultsMessage.classList.remove('hidden');
+                return;
+            }
+
+            noResultsMessage.classList.add('hidden');
+            
+            productGrid.innerHTML = productList.map(product => `
+                <div class="product-card bg-light-cream rounded-xl shadow-lg overflow-hidden border border-primary/10">
+                    <img src="${product.img}" alt="${product.name[currentLang]}" class="w-full h-48 object-cover object-center" 
+                    onerror="this.onerror=null;this.src='https://placehold.co/400x300/${productPlaceholderColor}/${creamText}?text=${t('image_fallback').replace(/\s/g, '+')}';" />
+                    <div class="p-5 text-center">
+                        <h3 class="text-xl font-almondy font-bold mb-2 h-14 overflow-hidden">${product.name[currentLang]}</h3>
+                        <p class="text-sm text-primary/70 mb-4 h-12 overflow-hidden">${product.desc[currentLang]}</p>
+                        <p class="text-2xl font-extrabold text-primary mb-4">${product.price.toFixed(2)} ${t('currency')}</p>
+                        
+                        <!-- GEMINI FEATURE BUTTON -->
+                        <button onclick="openContextModal(${product.id})" class="w-full bg-primary text-light-cream font-semibold py-2 rounded-lg hover:bg-primary/90 transition duration-300 shadow-md mt-2 text-sm mb-3">
+                            ${t('product_context_btn')}
+                        </button>
+
+                        <button onclick="addToCart(${product.id})" class="w-full bg-accent text-primary font-semibold py-2 rounded-lg hover:bg-accent/80 transition duration-300 shadow-md">
+                            ${t('add_to_cart')}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        /**
+         * Adds an item to the cart or increments its quantity.
+         * @param {number} productId - The ID of the product.
+         */
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const cartItem = cart.find(item => item.id === productId);
+
+            if (product) {
+                const productName = product.name[currentLang];
+                if (cartItem) {
+                    cartItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: productName,
+                        price: product.price,
+                        quantity: 1
+                    });
+                }
+                updateCartUI();
+                showMessage('message_success', 'success', { name: productName });
+            }
+        }
+
+        /**
+         * Updates the quantity of a product in the cart.
+         * @param {number} productId - The ID of the product.
+         * @param {number} newQuantity - The new quantity.
+         */
+        function updateCartQuantity(productId, newQuantity) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+
+            if (itemIndex > -1) {
+                if (newQuantity > 0) {
+                    cart[itemIndex].quantity = newQuantity;
+                } else {
+                    // Remove if quantity is 0
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartUI();
+            }
+        }
+
+        /**
+         * Renders the cart items and updates totals.
+         */
+        function renderCartItems() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            const currency = t('currency');
+
+            if (cart.length === 0) {
+                emptyCartMessage.classList.remove('hidden');
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            emptyCartMessage.classList.add('hidden');
+            checkoutBtn.disabled = false;
+            checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                
+                const productData = products.find(p => p.id === item.id);
+                // We use item.name from cart if product is undefined (shouldn't happen here)
+                const currentName = productData ? productData.name[currentLang] : item.name; 
+                const alignmentClass = currentLang === 'ar' ? 'text-right' : 'text-left';
+
+                const itemHtml = `
+                    <div class="flex justify-between items-center py-4 border-b border-primary/10 last:border-b-0">
+                        <div class="flex items-center space-x-4 ${currentLang === 'ar' ? 'space-x-reverse' : ''} ${alignmentClass}">
+                            <div>
+                                <p class="font-semibold text-primary">${currentName}</p>
+                                <p class="text-sm text-primary/70">${item.price.toFixed(2)} ${currency}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="number" min="0" value="${item.quantity}" onchange="updateCartQuantity(${item.id}, parseInt(this.value))"
+                                class="w-16 text-center border rounded-md p-1 mx-2 text-primary focus:ring-accent focus:border-accent transition" />
+                            <span class="font-bold text-lg text-primary">${subtotal.toFixed(2)} ${currency}</span>
+                        </div>
+                    </div>
+                `;
+                cartItemsContainer.insertAdjacentHTML('beforeend', itemHtml);
+            });
+
+            cartTotal.textContent = `${total.toFixed(2)} ${currency}`;
+        }
+
+        /**
+         * Main function to update all Cart UI elements.
+         */
+        function updateCartUI() {
+            // Calculate total number of items for header count
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems > 99 ? '99+' : totalItems.toString();
+
+            // Re-render the full cart content
+            renderCartItems();
+        }
+
+        // --- Event Listeners and Initialization ---
+
+        // Open Cart Sidebar - Logic adjusted for RTL/LTR position
+        openCartBtn.addEventListener('click', () => {
+            const isRtl = currentLang === 'ar';
+
+            cartSidebar.classList.remove('right-0', 'left-0');
+            cartSidebar.classList.add(isRtl ? 'left-0' : 'right-0');
+            
+            cartSidebar.classList.add('translate-x-full'); 
+
+            cartModal.classList.remove('hidden');
+            setTimeout(() => {
+                cartSidebar.classList.remove('translate-x-full');
+            }, 10);
+            document.body.style.overflow = 'hidden'; 
+        });
+
+        // Close Cart Sidebar
+        closeCartBtn.addEventListener('click', () => {
+            cartSidebar.classList.add('translate-x-full');
+            setTimeout(() => {
+                cartModal.classList.add('hidden');
+            }, 500); 
+            document.body.style.overflow = ''; 
+        });
+
+        // Close Cart when clicking outside modal
+        cartModal.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                closeCartBtn.click();
+            }
+        });
+
+        // Checkout button handler
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length > 0) {
+                showMessage('message_checkout', 'success');
+                cart = []; // Clear cart after mock checkout
+                updateCartUI();
+                closeCartBtn.click();
+            }
+        });
+
+        // Initial setup on window load
+        window.onload = function() {
+            // Start with English and initialize UI
+            switchLanguage('en'); 
+        }
+    </script>
+</body>
+</html>
